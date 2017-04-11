@@ -82,7 +82,8 @@ Assume that the private key of the signer is "signer.key", the certificate of th
 
 3. Sign the binary blob
 
-    `$ openssl cms -sign -in suse.bin -binary -out suse.sig -outform der -md sha256 -signer signer.crt -inkey signer.key`
+    `$ openssl cms -sign -in suse.bin -binary -out suse.sig -outform der \`  
+    `          -md sha256 -signer signer.crt -inkey signer.key`
 
 4. Import the list
 
