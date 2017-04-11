@@ -72,21 +72,21 @@ https://github.com/lcp/uefi-fun/blob/master/efiheader/efiversion.pl
 # How to import the Security Version list
 Assume that the private key of the signer is "signer.key", the certificate of the signer is "signer.crt", and the CA certificate is ca.der.
 
-1. Prepare the list in a csv file. ex:
+1. Prepare the list in the CSV way. ex:
 
-`SUSE, 0x1104, 4, 0x1201, 5, 0x1202, 1`
+    `$ echo "SUSE, 0x1104, 4, 0x1201, 5, 0x1202, 1" > suse.csv`
 
-2. Convert the csv file into the binary blob:
+2. Convert the CSV file into the binary blob:
 
-`$ svlist --txt suse.csv -e suse.bin`
+    `$ svlist --txt suse.csv -e suse.bin`
 
 3. Sign the binary blob
 
-`$ openssl cms -sign -in suse.bin -binary -out suse.sig -outform der -md sha256 -signer signer.crt -inkey signer.key`
+    `$ openssl cms -sign -in suse.bin -binary -out suse.sig -outform der -md sha256 -signer signer.crt -inkey signer.key`
 
 4. Import the list
 
-`# svlist -i --bin suse.bin -s suse.sig -c ca.der`
+    `# svlist -i --bin suse.bin -s suse.sig -c ca.der`
 
 NOTE: svlist will verify the signature before importing the list. Besides, If the list is already in SVListRT or SVListNew, then svlist will skip the operation.
 
