@@ -37,9 +37,7 @@ For example, we can use this to represent the SLE-12-SP2 kernel with security ve
 
 Then, we will keep a white list in SVList, a UEFI BS+NV variable. Since it's a BS only variable, no one can modify it from the operating system. The elements in the list are stored in this way:
     
-    [Signer 1][Distro version 1 ][Security version 1 ][Distro version 2][Security version 2]
-    [Signer 2][Distro version 1'][Security version 1']
-    ...
+![security version list](https://lcp.github.io/security-version/list.png)
 
 SVList will be mirrored to SVListRT, a UEFI runtime volatile variable, so the operating system can check the content of SVList.
 
