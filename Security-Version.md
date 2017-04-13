@@ -63,7 +63,7 @@ The implementation of Security Version can be found in my github repo:
 
 For mokutil, a new command, svlist, is added to create the related variables from OS.
 
-The script to modify the PE-COFF fields is also available in
+The script to check and modify the PE-COFF fields is available in
 
 https://github.com/lcp/uefi-fun/blob/master/efiheader/efiversion.pl
 
