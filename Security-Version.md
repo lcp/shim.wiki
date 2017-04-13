@@ -59,7 +59,7 @@ If the distro wants to keep the list up-to-date, a system service can be setup t
 The implementation of Security Version can be found in my github repo:
 * shim: https://github.com/lcp/shim/tree/svlist
 * mokutil: https://github.com/lcp/mokutil/tree/svlist
-* kernel: https://github.com/lcp/kernel/commits/sv-config-upstream
+* kernel: https://github.com/lcp/kernel/commit/fc79a21cda19a8516cebd0401ce2479b66586755
 
 For mokutil, a new command, svlist, is added to create the related variables from OS.
 
