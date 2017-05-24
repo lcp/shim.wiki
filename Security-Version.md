@@ -17,7 +17,29 @@ Since grub2 uses Verify() in the shim protocol to verify the signature of kernel
 ## Implementation Details
 ### Linux kernel header
 #### x86/x86-64
-For x86/x86-64, a new field is defined in the bzImage header: secdata_offset.
+For x86/x86-64, a new field is introduced to the bzImage header: secdata_offset which is the file offset to the secdata section. The header is defined in arch/x86/boot/header.S in the Linux kernel source code and the file offsets to the fields of the header are all fixed. The bootloader can locate the boot_flag (2 bytes) magic number (0xAA55) at 0x1FE and the magic signature "HdrS" at 0x202. It's also worthwhile to check the boot protocol version (2 bytes) at 0x206 as secdata_offset is planned to be added after version 2.15 (0x020e). Any header older than 2.15 is not supported.
+
+Here is the content of the secdata section.
+
+    struct sec_hdr {
+        __u16 header_length;
+        __u32 distro_version;
+        __u16 security_version;
+    } __attribute__((packed));
+    char *signer;
+
+_header_length_ is the size of _struct sec_hdr_. _distro_version_ is the distro version of this kernel image, and _security_version_ is the security version of this kernel image. _signer_ is a null-terminated string which indicates who releases this kernel image.
+
+For example, if there is a kernel in SLE-12-SP3 with the security version 3, then the related fields will be like this:
+
+* Signer Name: SUSE Linux Enterprise
+* Distro Version: 1203
+* Security Version: 3
+
+NOTE: Although there is no size limit on _signer_ in the kernel config, shim only takes the first **29** characters of _signer_. Any signer name longer than 29 characters will be truncated.
+
+#### ARM64
+planning...
 
 ### A whitelist in Flash
 We will keep a whitelist in SVList, a UEFI BS+NV variable. Since it's a BS only variable, no one can modify it from the operating system. The elements in the list are stored in this way:
