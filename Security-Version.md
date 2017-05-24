@@ -2,7 +2,7 @@
 
 When a vulnerability is found, every distro will release the patch as soon as possible and push it into the update channel. However, the attacker may trick the user to boot the insecure kernel to exploit the system. For the system with Secure Boot, although the admin can add the hashes of the insecure kernels into MokX, it could be burdensome to do this in large scale. Besides, it's almost impossible to obsolete the kernels before a certain version. To solve this problem, we propose to a mechanism called "Security Version".
     
-To enable Security Version, Secure Boot and MOK are necessary.
+NOTE: To enable Security Version, Secure Boot and MOK are necessary.
 
 # Security Version
 ## Concept
@@ -15,31 +15,18 @@ Below is how shim and grub2 verify the security version.
 Since grub2 uses Verify() in the shim protocol to verify the signature of kernel, we add a new check in Verify() so that shim can verify both the signature and the security version at the same time. If the kernel fails the verification, shim will warn the user and back to grub2 menu.
 
 ## Implementation Details
-### Fields in the PE-COFF header
-In the EFI(PE-COFF) header, there are 4 unused fields:
+### Linux kernel header
+#### x86/x86-64
+For x86/x86-64, a new field is defined in the bzImage header: secdata_offset.
 
-    UINT16 MajorOperatingSystemVersion
-    UINT16 MinorOperatingSystemVersion
-    UINT16 MajorImageVersion
-    UINT16 MinorImageVersion
-
-Those fields are mainly for the executable files and libraries in Windows NT or higher. They are ignored in UEFI. Thus, we can redefine those fields:
-    
-* **Signer Name:** MajorOperatingSystemVersion + MinorOperatingSystemVersion
-* **Distro Version:** MajorImageVersion
-* **Security Version:** MinorImageVersion
-
-For example, we can use this to represent the SLE-12-SP2 kernel with security version 0:
-
-* Signer Name: 'S' 'U' 'S' 'E'
-* Distro Version: 0x1202
-* Security Version: 0
-
-Then, we will keep a white list in SVList, a UEFI BS+NV variable. Since it's a BS only variable, no one can modify it from the operating system. The elements in the list are stored in this way:
+### A whitelist in Flash
+We will keep a whitelist in SVList, a UEFI BS+NV variable. Since it's a BS only variable, no one can modify it from the operating system. The elements in the list are stored in this way:
     
 ![security version list](https://lcp.github.io/security-version/list.png)
 
 SVList will be mirrored to SVListRT, a UEFI runtime volatile variable, so the operating system can check the content of SVList.
+
+When the bootloader loads a Linux kernel, it can extract the signer, distro version, and security version from the header and then find if there is a match in SVList.
 
 ### Update Security Version list
 When grub2 uses shim protocol to verify the kernel, shim will match the signer and distro version. Only the kernel with the higher or equal security version can be booted.
@@ -72,7 +59,7 @@ Assume that the private key of the signer is "signer.key", the certificate of th
 
 1. Prepare the list in the CSV way. ex:
 
-    `$ echo "SUSE, 0x1104, 4, 0x1201, 5, 0x1202, 1" > suse.csv`
+    `$ echo "SUSE, 1104, 4, 1201, 5, 1202, 1" > suse.csv`
 
 2. Convert the CSV file into the binary blob:
 
