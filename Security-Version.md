@@ -81,7 +81,7 @@ Assume that the private key of the signer is "signer.key", the certificate of th
 
 1. Prepare the list in the CSV way. ex:
 
-    `$ echo "SUSE, 1104, 4, 1201, 5, 1202, 1" > suse.csv`
+    `$ echo "SUSE Linux Enterprise, 1104, 4, 1201, 5, 1202, 1" > suse.csv`
 
 2. Convert the CSV file into the binary blob:
 
