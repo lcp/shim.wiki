@@ -36,7 +36,7 @@ For example, if there is a kernel in SLE-12-SP3 with the security version 3, the
 * Distro Version: 1203
 * Security Version: 3
 
-NOTE: Although there is no size limit on _signer_ in the kernel config, shim only takes the first **29** characters of _signer_. Any signer name longer than 29 characters will be truncated.
+NOTE: Although there is no size limit on _signer_ in the kernel config, shim only takes the first **25** characters of _signer_. Any signer name longer than 25 characters will be truncated.
 
 #### ARM64
 planning...
