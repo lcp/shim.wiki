@@ -15,31 +15,30 @@ Below is how shim and grub2 verify the security version.
 Since grub2 uses Verify() in the shim protocol to verify the signature of kernel, we add a new check in Verify() so that shim can verify both the signature and the security version at the same time. If the kernel fails the verification, shim will warn the user and back to grub2 menu.
 
 ## Implementation Details
-### Linux kernel header
-#### x86/x86-64
-For x86/x86-64, a new field is introduced to the bzImage header: secdata_offset which is the file offset to the secdata section. The header is defined in arch/x86/boot/header.S in the Linux kernel source code and the file offsets to the fields of the header are all fixed. The bootloader can locate the boot_flag (2 bytes) magic number (0xAA55) at 0x1FE and the magic signature "HdrS" at 0x202. It's also worthwhile to check the boot protocol version (2 bytes) at 0x206 as secdata_offset is planned to be added after version 2.15 (0x020e). Any header older than 2.15 is not supported.
+### EFI Stub for Linux kernel
+#### x86/x86-64 and ARM64
+Although it only takes a few dozens bytes to store the security version, the problem is where to store the data. Since security version is based on UEFI Secure Boot, we utilize the EFI header to help us to locate the security version. Besides the normal code and data sections, the PE/COFF images also contain the special sections for different purposes (e.g. debug, relocation, certificates, etc.). One of the special sections is the resource section. The resource section is a read-only section to index data in a binary-sorted tree structure, and the format can be found in the PE/COFF spec: 
 
-Here is the content of the secdata section.
+https://msdn.microsoft.com/zh-tw/library/windows/desktop/ms680547(v=vs.85).aspx#the_.rsrc_section
 
-    struct sec_hdr {
+Since the file offset and the size of the resource directory tables are stored in the EFI header, the section can be anywhere in the Linux kernel image file. For convenience, the resource directory tables are appended to .rodata (x86) or init.rodata (ARM64) in the kernel image file. A new directory called "LinuxSV" is created for security version. The bootloader just follows the "LinuxSV" directory to locate the security version.
+
+Here is the content of the struct of security version.
+
+    struct sv_hdr {
         __u16 header_length;
-        __u32 distro_version;
         __u16 security_version;
+        __u32 distro_version;
     } __attribute__((packed));
     char *signer;
 
 _header_length_ is the size of _struct sec_hdr_. _distro_version_ is the distro version of this kernel image, and _security_version_ is the security version of this kernel image. _signer_ is a null-terminated string which indicates who releases this kernel image.
 
-For example, if there is a kernel in SLE-12-SP3 with the security version 3, then the related fields will be like this:
+For example, if there is a kernel in SLE-15 with the security version 3, then the related fields will be like this:
 
 * Signer Name: SUSE Linux Enterprise
-* Distro Version: 1203
+* Distro Version: 1500
 * Security Version: 3
-
-NOTE: Although there is no size limit on _signer_ in the kernel config, shim only takes the first **25** characters of _signer_. Any signer name longer than 25 characters will be truncated.
-
-#### ARM64
-planning...
 
 ### A whitelist in Flash
 We will keep a whitelist in SVList, a UEFI BS+NV variable. Since it's a BS only variable, no one can modify it from the operating system. The elements in the list are stored in this way:
@@ -66,9 +65,9 @@ If the distro wants to keep the list up-to-date, a system service can be setup t
 
 ### Implementation
 The implementation of Security Version can be found in my github repo:
-* shim: https://github.com/lcp/shim/tree/svlist-v2
-* mokutil: https://github.com/lcp/mokutil/tree/svlist-v2
-* kernel: https://github.com/lcp/kernel/commit/0e7ba2ab61fc9ba928e67868a66b41a78e08a65c
+* shim: [TO BE IMPLEMENTED]
+* mokutil: [TO BE IMPLEMENTED]
+* kernel: [PREPARING]
 
 For mokutil, a new command, svlist, is added to create the related variables from OS.
 
